@@ -1,0 +1,11 @@
+{
+  "name": "ap01d_core",
+  "version": "0.1.0",
+  "description": "AP01D core driver",
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32"],
+  "build": {
+    "srcDir": ".",
+    "includeDir": "."
+  }
+}

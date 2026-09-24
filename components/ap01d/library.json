@@ -1,0 +1,7 @@
+{
+  "name": "ap01d",
+  "version": "0.1.0",
+  "description": "ESPHome component for the AP01D motion sensor driver",
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32"]
+}
