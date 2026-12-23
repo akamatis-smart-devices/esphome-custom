@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include "driver/gpio.h"
 
+// Based on esphome-custom AP01D core at 33f255f065749f48be95ec8bd1ed29f33908c7d2.
 struct AP01DCoreReading {
   uint32_t duration_us = 0;
   uint64_t raw_frame = 0;
@@ -52,7 +54,7 @@ class AP01DCore {
   uint32_t motion_hold_ms_{2000};
 
   uint8_t motion_hits_{0};
-  uint32_t last_motion_ms_{0};
+  std::optional<uint64_t> last_motion_ms_;
 
   uint8_t pyq_threshold_{32};
   uint8_t blind_time_{3};

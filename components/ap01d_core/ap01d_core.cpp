@@ -27,10 +27,6 @@ inline uint32_t pyq_micros() {
   return static_cast<uint32_t>(esp_timer_get_time());
 }
 
-inline uint32_t pyq_millis() {
-  return static_cast<uint32_t>(esp_timer_get_time() / 1000ULL);
-}
-
 }  // namespace
 
 AP01DCore::AP01DCore() = default;
@@ -116,11 +112,13 @@ bool AP01DCore::read(AP01DCoreReading &reading) {
     this->motion_hits_ = 0;
   }
 
+  const uint64_t now_ms = esp_timer_get_time() / 1000ULL;
   if (this->motion_hits_ >= this->required_hits_) {
-    this->last_motion_ms_ = pyq_millis();
+    this->last_motion_ms_ = now_ms;
   }
 
-  reading.motion = (pyq_millis() - this->last_motion_ms_) < this->motion_hold_ms_;
+  reading.motion = this->last_motion_ms_.has_value() &&
+                   now_ms - *this->last_motion_ms_ < this->motion_hold_ms_;
 
   return true;
 }
