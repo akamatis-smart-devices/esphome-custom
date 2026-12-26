@@ -48,7 +48,7 @@ void AP01DComponent::update() {
            YESNO(r.motion));
 
   if (this->motion_binary_sensor_ != nullptr) {
-    this->motion_binary_sensor_->publish_state(ok && r.motion);
+    this->motion_binary_sensor_->publish_state(r.motion);
   }
 
   if (this->config_ok_binary_sensor_ != nullptr) {

@@ -98,29 +98,29 @@ bool AP01DCore::read(AP01DCoreReading &reading) {
   reading.config_ok = reading.config == this->config_;
   reading.pir_bpf = this->decode_signed_14_(reading.adc_raw);
 
-  if (reading.status != 1 || !reading.config_ok) {
-    return false;
-  }
+  const bool valid_sample = reading.status == 1 && reading.config_ok;
+  reading.instant_motion = valid_sample && std::abs(reading.pir_bpf) >= this->motion_threshold_;
 
-  reading.instant_motion = std::abs(reading.pir_bpf) >= this->motion_threshold_;
-
-  if (reading.instant_motion) {
-    if (this->motion_hits_ < this->required_hits_) {
-      this->motion_hits_++;
+  if (valid_sample) {
+    if (reading.instant_motion) {
+      if (this->motion_hits_ < this->required_hits_) {
+        this->motion_hits_++;
+      }
+    } else {
+      this->motion_hits_ = 0;
     }
-  } else {
-    this->motion_hits_ = 0;
   }
 
+  // A bad frame cannot refresh the last hit, but the hold still expires.
   const uint64_t now_ms = esp_timer_get_time() / 1000ULL;
-  if (this->motion_hits_ >= this->required_hits_) {
+  if (valid_sample && this->motion_hits_ >= this->required_hits_) {
     this->last_motion_ms_ = now_ms;
   }
 
   reading.motion = this->last_motion_ms_.has_value() &&
                    now_ms - *this->last_motion_ms_ < this->motion_hold_ms_;
 
-  return true;
+  return valid_sample;
 }
 
 uint32_t AP01DCore::expected_config() const {

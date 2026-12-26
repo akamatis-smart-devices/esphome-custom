@@ -39,6 +39,7 @@ class AP01DCore {
 
   void begin();
 
+  // The return value describes frame validity. Motion is evaluated on every read.
   bool read(AP01DCoreReading &reading);
 
   uint32_t expected_config() const;
